@@ -22,7 +22,9 @@ jobs:
 
       - name: Get branch name
         id: vars
-        run: echo ::set-output name=branch::${{ github.event.pull_request.head.ref }}
+        env:
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: echo "branch=$PR_HEAD_REF" >> "$GITHUB_OUTPUT"
 
       - name: Install Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
@@ -33,7 +35,9 @@ jobs:
         run: yarn
 
       - name: Build
-        run: export BRANCH_NAME=${{ steps.vars.outputs.branch }} && yarn build:uat
+        env:
+          BRANCH_NAME: ${{ steps.vars.outputs.branch }}
+        run: yarn build:uat
 
       - name: AWS S3 Deploy
         uses: jakejarvis/s3-sync-action@v0.5.0
